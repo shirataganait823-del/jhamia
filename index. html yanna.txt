@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Software Knowledge Quiz</title>
+  <style>
+    :root {
+      --bg-color: #f0f4f8;
+      --card-bg: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --correct: #22c55e;
+      --wrong: #ef4444;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .quiz-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 600px;
+      padding: 30px;
+    }
+
+    .header {
+      margin-bottom: 24px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .progress {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn-option {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--text-main);
+    }
+
+    .btn-option:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+
+    .btn-option.correct {
+      background-color: #dcfce7 !important;
+      border-color: var(--correct) !important;
+      color: #14532d;
+      font-weight: bold;
+    }
+
+    .btn-option.wrong {
+      background-color: #fee2e2 !important;
+      border-color: var(--wrong) !important;
+      color: #7f1d1d;
+    }
+
+    .footer {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-next {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: none;
+      transition: background 0.2s;
+    }
+
+    .btn-next:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .score-screen {
+      text-align: center;
+    }
+
+    .score-screen h2 {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    .score-screen p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .btn-restart {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-card" id="quiz">
+    <div class="header">
+      <h1>Chapter III: Software Quiz</h1>
+      <div class="progress" id="progress">Question 1 of 5</div>
+    </div>
+
+    <div class="question" id="question-text">Question text goes here</div>
+
+    <div class="options" id="options-container">
+      <!-- Options rendered here dynamically -->
+    </div>
+
+    <div class="footer">
+      <div id="feedback"></div>
+      <button class="btn-next" id="next-btn" onclick="nextQuestion()">Next Question</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "1. Which type of software manages hardware and provides a platform for running application software?",
+        options: [
+          "Application Software",
+          "System Software",
+          "Specialized Software",
+          "Enterprise Software"
+        ],
+        answer: 1
+      },
+      {
+        question: "2. What type of software converts high-level languages like Java or Python into machine code?",
+        options: [
+          "Device Drivers",
+          "Language Processors",
+          "Database Management Systems",
+          "Firmware"
+        ],
+        answer: 1
+      },
+      {
+        question: "3. Software like Microsoft Word, Excel, and Photoshop are classified under which category?",
+        options: [
+          "System Software",
+          "Desktop Applications",
+          "Firmware",
+          "Embedded Systems"
+        ],
+        answer: 1
+      },
+      {
+        question: "4. Embedded software that controls basic hardware functions in devices like routers or cameras is known as:",
+        options: [
+          "SaaS",
+          "Operating System",
+          "Firmware",
+          "Web Applications"
+        ],
+        answer: 2
+      },
+      {
+        question: "5. What is the primary purpose of updating operating systems and application software?",
+        options: [
+          "To reduce hardware size",
+          "To improve security, fix bugs, and enhance performance",
+          "To delete unused user files automatically",
+          "To slow down legacy systems"
+        ],
+        answer: 1
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById('question-text');
+    const optionsEl = document.getElementById('options-container');
+    const progressEl = document.getElementById('progress');
+    const nextBtn = document.getElementById('next-btn');
+    const quizCard = document.getElementById('quiz');
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      progressEl.textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+      questionEl.textContent = q.question;
+      
+      optionsEl.innerHTML = '';
+      nextBtn.style.display = 'none';
+
+      q.options.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.classList.add('btn-option');
+        btn.textContent = opt;
+        btn.onclick = () => selectOption(index, q.answer);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectOption(selectedIndex, correctIndex) {
+      const buttons = optionsEl.querySelectorAll('.btn-option');
+      
+      buttons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === correctIndex) {
+          btn.classList.add('correct');
+        } else if (index === selectedIndex) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      if (selectedIndex === correctIndex) {
+        score++;
+      }
+
+      nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showScore();
+      }
+    }
+
+    function showScore() {
+      quizCard.innerHTML = `
+        <div class="score-screen">
+          <h2>Quiz Completed!</h2>
+          <p>You scored <strong>${score}</strong> out of <strong>${quizData.length}</strong>.</p>
+          <button class="btn-restart" onclick="location.reload()">Try Again</button>
+        </div>
+      `;
+    }
+
+    // Initialize Quiz
+    loadQuestion();
+  </script>
+</body>
+</html>
